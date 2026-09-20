@@ -2,7 +2,7 @@
 
 A lightweight set of scripts and documentation to provision and manage vanilla Kubernetes clusters smoothly.
 
-## 📂 Repository Structure
+## Repository Structure
 
 The repository is organized as follows:
 
@@ -14,7 +14,7 @@ The repository is organized as follows:
 
 ---
 
-## 🚀 Getting Started
+## Getting Started
 
 ### Prerequisites
 * Linux-based environment (Ubuntu/Debian recommended)
