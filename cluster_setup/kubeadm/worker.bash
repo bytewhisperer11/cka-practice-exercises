@@ -9,23 +9,6 @@ fi
 # Match this to your control-plane version (e.g., v1.34 or v1.36)
 K8S_VERSION="${K8S_VERSION:-v1.34}"
 
-# Override via environment variables, or generate fresh values on the control plane with:
-#   kubeadm token create --print-join-command
-CONTROL_PLANE_ENDPOINT="${CONTROL_PLANE_ENDPOINT:-192.168.1.7:6443}"
-JOIN_TOKEN="${JOIN_TOKEN:-}"
-DISCOVERY_HASH="${DISCOVERY_HASH:-}"
-
-if [[ -z "${JOIN_TOKEN}" || -z "${DISCOVERY_HASH}" ]]; then
-    echo "ERROR: Set JOIN_TOKEN and DISCOVERY_HASH before running." >&2
-    echo "Example:" >&2
-    echo "  sudo K8S_VERSION=v1.34 \\" >&2
-    echo "       CONTROL_PLANE_ENDPOINT=192.168.1.7:6443 \\" >&2
-    echo "       JOIN_TOKEN='<token>' \\" >&2
-    echo "       DISCOVERY_HASH='sha256:<hash>' \\" >&2
-    echo "       $0" >&2
-    exit 1
-fi
-
 export DEBIAN_FRONTEND=noninteractive
 
 echo "=== Disable Swap ==="
@@ -82,23 +65,6 @@ apt-get install -y kubelet kubeadm
 apt-mark hold kubelet kubeadm
 systemctl enable kubelet
 
-echo "=== Check Control Plane Reachability ==="
-API_HOST="${CONTROL_PLANE_ENDPOINT%:*}"
-API_PORT="${CONTROL_PLANE_ENDPOINT##*:}"
-if ! timeout 5 bash -c "cat </dev/null >/dev/tcp/${API_HOST}/${API_PORT}" 2>/dev/null; then
-    echo "ERROR: Cannot reach control plane API server at ${CONTROL_PLANE_ENDPOINT}" >&2
-    exit 1
-fi
-
-echo "=== Join Cluster ==="
-if [[ -f /etc/kubernetes/kubelet.conf ]]; then
-    echo "Node already joined (/etc/kubernetes/kubelet.conf exists); skipping kubeadm join."
-else
-    kubeadm join "${CONTROL_PLANE_ENDPOINT}" \
-        --token "${JOIN_TOKEN}" \
-        --discovery-token-ca-cert-hash "${DISCOVERY_HASH}"
-fi
-
 echo
-echo "=== Worker Joined ==="
-echo "Verify from the control plane with: kubectl get nodes"
+echo "=== Worker Node Ready to Join ==="
+echo "Run the 'sudo kubeadm join ...' command printed by your control plane."
