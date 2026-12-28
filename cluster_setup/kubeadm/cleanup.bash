@@ -1,59 +1,39 @@
-#!/bin/bash
-
-if [ "$(id -u)" -ne 0 ]; then
-    echo "ERROR: Please run using sudo."
-    exit 1
-fi
-
+#!/usr/bin/env bash
 set -euo pipefail
 
-echo "=== Reset kubeadm ==="
+# Tears down kubeadm state, Kubernetes packages, and CNI artifacts on a node.
 
+[[ "${EUID}" -eq 0 ]] || { echo "ERROR: Run with sudo." >&2; exit 1; }
+
+echo "=== Reset kubeadm & stop services ==="
 kubeadm reset -f || true
+systemctl stop kubelet containerd || true
 
-echo "=== Stop Services ==="
-
-systemctl stop kubelet || true
-systemctl stop containerd || true
-
-echo "=== Remove Kubernetes Packages ==="
-
-apt-get remove -y \
-  kubeadm \
-  kubelet \
-  kubectl --allow-change-held-packages || true
-
+echo "=== Remove Kubernetes packages ==="
+apt-get remove -y --allow-change-held-packages kubeadm kubelet kubectl || true
 apt-get autoremove -y
 
-echo "=== Remove Kubernetes Directories ==="
+echo "=== Remove Kubernetes state & configs ==="
+rm -rf /etc/kubernetes /var/lib/etcd /var/lib/kubelet /etc/cni /opt/cni /root/.kube
+rm -f /etc/modules-load.d/k8s.conf /etc/sysctl.d/k8s.conf \
+    /etc/apt/sources.list.d/kubernetes.list /etc/apt/keyrings/kubernetes-apt-keyring.gpg
 
-rm -rf /etc/kubernetes
-rm -rf /var/lib/etcd
-rm -rf /var/lib/kubelet
-rm -rf /etc/cni
-rm -rf /opt/cni
-rm -rf ~/.kube
+if [[ -n "${SUDO_USER:-}" && "${SUDO_USER}" != "root" ]]; then
+    USER_HOME="$(getent passwd "${SUDO_USER}" | cut -d: -f6)"
+    [[ -n "${USER_HOME}" ]] && rm -rf "${USER_HOME}/.kube"
+fi
 
-echo "=== Clean Network Rules ==="
-
+echo "=== Flush iptables & remove CNI interfaces ==="
+# Note: clears all iptables rules on this host.
 iptables -F || true
 iptables -t nat -F || true
 iptables -t mangle -F || true
 iptables -X || true
+for iface in cni0 flannel.1 tunl0 vxlan.calico; do
+    ip link delete "${iface}" 2>/dev/null || true
+done
 
-echo "=== Remove CNI Interfaces ==="
-
-ip link delete cni0 2>/dev/null || true
-ip link delete flannel.1 2>/dev/null || true
-ip link delete tunl0 2>/dev/null || true
-ip link delete vxlan.calico 2>/dev/null || true
-
-echo "=== Restart Containerd ==="
-
+echo "=== Restart containerd ==="
 systemctl start containerd || true
 
-echo ""
-echo "Cluster cleanup completed."
-echo ""
-echo "Recommended reboot:"
-echo "reboot"
+echo "Cleanup complete. Reboot recommended (note: /etc/fstab.bak was left intact if created)."
