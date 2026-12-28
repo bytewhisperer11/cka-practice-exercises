@@ -1,31 +1,69 @@
 # CKA Practice Exercises
 
-This repository contains a curated set of hands-on practice exercises to help you master the skills required for the Certified Kubernetes Administrator (CKA) exam. It includes practical, scenario-based labs, troubleshooting tasks, and cluster management exercises covering core exam domains such as workloads, networking, storage, and security.
+Hands-on practice exercises, troubleshooting scenarios, and cluster setup scripts to prepare for the Certified Kubernetes Administrator (CKA) exam.
 
 ## Repository Structure
 
-The repository is organized into a series of standalone Markdown files for straightforward navigation. As this is an evolving resource, new exercises will continue to be added over time:
+```text
+cka-practice-exercises/
+├── cluster_setup/
+│   ├── kind/                 # Local multi-node cluster via kind (create, cleanup)
+│   └── kubeadm/              # Ubuntu/Debian kubeadm cluster (prepare-node, join, cleanup)
+├── exercises/
+│   └── practice_exercise_1.md ... practice_exercise_12.md
+├── LICENSE
+└── README.md
+```
 
-* **`CKA_Practice_Exercise_*.md`**: These numbered files contain the core practice scenarios, tasks, and cluster management challenges. 
-* **`LICENSE`**: The licensing information governing the use and distribution of this repository.
-* **`README.md`**: This documentation file.
+## Cluster Setup
+
+Choose either option depending on the tasks you want to practice:
+
+* **Local (`kind`)** — fast multi-node cluster in Docker with optional Calico CNI and auto-install for `kind` (`v0.33.0`). Best for workloads, networking, storage, and RBAC exercises. See [`cluster_setup/kind/README.md`](cluster_setup/kind/README.md).
+  ```bash
+  ./cluster_setup/kind/create.bash --name cka --workers 2 --cni calico
+  ```
+* **Multi-node VM (`kubeadm`)** — Ubuntu/Debian node prep (`prepare-node.bash`), role-based joining (`join.bash` for `worker`, `control-plane`, or `control-plane+worker`), and teardown (`cleanup.bash`). Recommended for host-level CKA tasks (`etcd` backup/restore, `kubelet`, static pods, upgrades). See [`cluster_setup/kubeadm/README.md`](cluster_setup/kubeadm/README.md).
+  ```bash
+  sudo ./cluster_setup/kubeadm/prepare-node.bash
+  sudo ./cluster_setup/kubeadm/join.bash
+  ```
 
 ## Prerequisites
 
-To get the most out of these practice exercises, you should have the following setup:
-* Access to a running Kubernetes cluster (e.g., using `minikube`, `kind`, or a multi-node `kubeadm` setup).
-* The `kubectl` command-line tool installed and configured with the correct context to communicate with your cluster.
-* A terminal-based text editor (like Vim or Nano) configured on your system, as rapid YAML editing is a critical skill for the exam.
+* A running Kubernetes cluster (spin one up using `cluster_setup/kind/` or `cluster_setup/kubeadm/`).
+* `kubectl` configured to talk to your cluster.
+* A terminal text editor (`vim` or `nano`) for fast YAML editing.
+
+## Practice Exercises
+
+| # | File | Questions |
+|---:|---|---:|
+| 1 | [`exercises/practice_exercise_1.md`](exercises/practice_exercise_1.md) | 12 |
+| 2 | [`exercises/practice_exercise_2.md`](exercises/practice_exercise_2.md) | 16 |
+| 3 | [`exercises/practice_exercise_3.md`](exercises/practice_exercise_3.md) | 12 |
+| 4 | [`exercises/practice_exercise_4.md`](exercises/practice_exercise_4.md) | 12 |
+| 5 | [`exercises/practice_exercise_5.md`](exercises/practice_exercise_5.md) | 12 |
+| 6 | [`exercises/practice_exercise_6.md`](exercises/practice_exercise_6.md) | 13 |
+| 7 | [`exercises/practice_exercise_7.md`](exercises/practice_exercise_7.md) | 12 |
+| 8 | [`exercises/practice_exercise_8.md`](exercises/practice_exercise_8.md) | 13 |
+| 9 | [`exercises/practice_exercise_9.md`](exercises/practice_exercise_9.md) | 12 |
+| 10 | [`exercises/practice_exercise_10.md`](exercises/practice_exercise_10.md) | 12 |
+| 11 | [`exercises/practice_exercise_11.md`](exercises/practice_exercise_11.md) | 14 |
+| 12 | [`exercises/practice_exercise_12.md`](exercises/practice_exercise_12.md) | 17 |
+
+**Total:** 157 questions across 12 exercise sets.
 
 ## How to Use This Guide
 
-1. Clone this repository to your local workstation or your dedicated practice server.
-2. Work through the exercise files sequentially, starting from `CKA_Practice_Exercise_1.md` onwards.
-3. Read each scenario carefully, noting any specific constraints (e.g., specific namespaces, node assignments, or resource limits).
-4. Attempt to solve the task on your cluster using imperative `kubectl` commands where possible to save time, falling back to declarative YAML manifests when necessary.
-5. Validate your work using `kubectl get` and `kubectl describe` to ensure the resources are running exactly as requested in the exercise prompt.
-6. Periodically pull the latest changes from this repository to access newly added practice exercises.
+1. Clone this repository to your workstation or lab host.
+2. Spin up a practice cluster using `cluster_setup/kind/` or `cluster_setup/kubeadm/`.
+3. Work through the sets starting from `exercises/practice_exercise_1.md`.
+4. Read each prompt carefully for required namespaces, labels, node constraints, and file paths.
+5. Prefer imperative `kubectl` commands to save time, and fall back to declarative YAML when needed.
+6. Verify your work with `kubectl get`, `kubectl describe`, and `kubectl auth can-i` as appropriate.
+7. Run the exercise's cleanup script (when included) before starting the next set.
 
 ## License
 
-Please refer to the `LICENSE` file included in the root directory for information regarding the terms of use and distribution for these materials.
+See [`LICENSE`](LICENSE) in the repository root.
