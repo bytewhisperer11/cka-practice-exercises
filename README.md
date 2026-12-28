@@ -3,6 +3,8 @@
 Hands-on scenarios, troubleshooting labs, and cluster setup scripts for Certified Kubernetes Administrator (CKA) exam prep.
 
 > **Why no solutions?** I've earned the CKA, and these questions are written to closely match what you'll face in the real exam. They are designed to build fluency and confidence in solving tasks within the **2-hour** exam window—solutions are intentionally omitted so you rely on `kubectl`, official docs, and real troubleshooting instead of looking up answers.
+>
+> **Study tip:** I solved the first 10 questions repeatedly in the last 10 days before my exam. I recommend practicing each set over 30 days to build speed and muscle memory (more questions will be added soon).
 
 ## Structure
 
